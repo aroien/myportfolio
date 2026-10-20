@@ -3,6 +3,7 @@
 import { Check, Loader2 } from "lucide-react";
 import { startTransition, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { Field } from "@/lib/collections";
+import { ImageField } from "./image-field";
 
 /**
  * Submit handler that dispatches a useActionState action without React's
@@ -56,6 +57,8 @@ export function FormField({
   let control: ReactNode;
   if (field.type === "textarea" || field.type === "lines") {
     control = <textarea {...common} defaultValue={str} rows={field.type === "lines" ? 5 : 4} className="input resize-y" />;
+  } else if (field.type === "image") {
+    control = <ImageField id={id} name={field.name} defaultValue={str} placeholder={field.placeholder} previewFrom={field.previewFrom} />;
   } else if (field.type === "select") {
     control = (
       <select {...common} defaultValue={str} className="input">

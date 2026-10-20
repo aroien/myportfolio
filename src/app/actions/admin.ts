@@ -1,11 +1,13 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { isValidObjectId } from "mongoose";
 import { refresh, updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { collections, isCollection, parseCollectionForm, splitLines, splitTags } from "@/lib/collections";
 import { PORTFOLIO_TAG } from "@/lib/data";
 import { connectDb } from "@/lib/db";
+import { resolvePreviewImage } from "@/lib/link-preview";
 import { AssetModel, MessageModel, ProfileModel, collectionModels } from "@/lib/models";
 import { seed } from "@/lib/seed";
 import type { CollectionName } from "@/lib/types";
@@ -26,6 +28,17 @@ function assertId(id: string) {
   if (!isValidObjectId(id)) throw new Error("Invalid id");
 }
 
+const ASSET_URL = /^\/api\/assets\/(img-[\w-]+)/;
+
+/** Delete uploaded images that a saved/deleted item no longer points to. */
+async function deleteUnusedImages(before: Record<string, unknown> | null, after: Record<string, unknown> | null) {
+  const keys = Object.entries(before ?? {})
+    .filter(([field, value]) => typeof value === "string" && value !== after?.[field])
+    .map(([, value]) => ASSET_URL.exec(value as string)?.[1])
+    .filter((key): key is string => Boolean(key));
+  if (keys.length) await AssetModel.deleteMany({ key: { $in: keys } });
+}
+
 // ---------- Collections (projects / experience / publications) ----------
 
 export async function saveItem(
@@ -44,7 +57,8 @@ export async function saveItem(
     const Model = collectionModels[collection];
     if (id) {
       assertId(id);
-      await Model.updateOne({ _id: id }, { $set: data });
+      const before = await Model.findOneAndUpdate({ _id: id }, { $set: data }).lean<Record<string, unknown>>();
+      await deleteUnusedImages(before, data);
     } else {
       const first = await Model.findOne().sort({ order: 1 }).select("order").lean<{ order?: number }>();
       await Model.create({ ...data, order: (first?.order ?? 0) - 1 });
@@ -61,7 +75,8 @@ export async function deleteItem(collection: string, id: string) {
   assertCollection(collection);
   assertId(id);
   await connectDb();
-  await collectionModels[collection].deleteOne({ _id: id });
+  const before = await collectionModels[collection].findOneAndDelete({ _id: id }).lean<Record<string, unknown>>();
+  await deleteUnusedImages(before, null);
   publish();
 }
 
@@ -176,6 +191,41 @@ export async function removeAvatar() {
   await AssetModel.deleteOne({ key: "avatar" });
   await ProfileModel.updateOne({ key: "main" }, { $set: { avatarUrl: "" } });
   publish();
+}
+
+// ---------- Images (project covers) ----------
+
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+
+/** Store an image and return its URL. The caller saves the URL on its item. */
+export async function uploadImage(form: FormData): Promise<{ error?: string; url?: string }> {
+  await requireAdmin();
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose an image to upload." };
+  if (file.size > MAX_IMAGE_BYTES) return { error: "Image is too large (max 2 MB after resizing)." };
+
+  const data = Buffer.from(await file.arrayBuffer());
+  const contentType = sniffImage(data);
+  if (!contentType) return { error: "Please upload a JPG, PNG or WebP image." };
+
+  const key = `img-${randomUUID()}`;
+  try {
+    await connectDb();
+    await AssetModel.create({ key, data, contentType, size: data.length });
+  } catch (err) {
+    return { error: (err as Error).message };
+  }
+  return { url: `/api/assets/${key}` };
+}
+
+/** Preview image for a link: the image itself, the page's share image, or a screenshot. */
+export async function getLinkPreview(link: string): Promise<{ error?: string; url?: string }> {
+  await requireAdmin();
+  try {
+    return { url: await resolvePreviewImage(link) };
+  } catch (err) {
+    return { error: (err as Error).message };
+  }
 }
 
 // ---------- Résumé ----------

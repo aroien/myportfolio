@@ -4,16 +4,17 @@ import { groupByCompany, formatDuration, type CompanyGroup } from "@/lib/experie
 import { formatMonth } from "@/lib/format";
 import type { Experience, Profile, Project, Publication } from "@/lib/types";
 import { GithubIcon } from "./icons";
-import { FadeIn } from "./motion";
+import { FadeIn, Stagger, StaggerItem } from "./motion";
 
-export function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+/** `reveal={false}` when the children animate themselves (e.g. staggered lists). */
+export function Section({ id, title, reveal = true, children }: { id: string; title: string; reveal?: boolean; children: ReactNode }) {
   return (
     <section id={id} aria-label={title} className="mb-16 scroll-mt-16 md:mb-24 lg:mb-32 lg:scroll-mt-24">
       {/* Sticky heading on small screens; the side nav replaces it on desktop. */}
       <div className="sticky top-0 z-20 -mx-6 mb-6 bg-paper/85 px-6 py-4 backdrop-blur md:-mx-12 md:px-12 lg:sr-only">
         <h2 className="text-xs font-semibold tracking-widest text-ember uppercase">{title}</h2>
       </div>
-      <FadeIn>{children}</FadeIn>
+      {reveal ? <FadeIn>{children}</FadeIn> : children}
     </section>
   );
 }
@@ -42,15 +43,15 @@ export function About({ profile }: { profile: Profile }) {
         {profile.about.split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>)}
       </div>
       {profile.stats.length > 0 && (
-        <dl className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Stagger as="dl" className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {profile.stats.map((s) => (
-            <div key={s.label} className={`${card} p-4`}>
+            <StaggerItem key={s.label} className={`${card} p-4 transition duration-200 hover:-translate-y-0.5 hover:border-ember/40`}>
               <dt className="sr-only">{s.label}</dt>
               <dd className="text-2xl font-semibold tracking-tight text-ember">{s.value}</dd>
               <dd className="mt-1 text-xs text-ink-3">{s.label}</dd>
-            </div>
+            </StaggerItem>
           ))}
-        </dl>
+        </Stagger>
       )}
     </Section>
   );
@@ -100,10 +101,10 @@ export function ExperienceList({ jobs, resumeUrl, now }: { jobs: Experience[]; r
   if (!jobs.length) return null;
   const groups = groupByCompany(jobs);
   return (
-    <Section id="experience" title="Experience">
-      <ol className="space-y-4">
+    <Section id="experience" title="Experience" reveal={false}>
+      <Stagger as="ol" className="space-y-4">
         {groups.map((group) => (
-          <li key={group.key} className={`p-5 transition duration-200 hover:border-ember/40 hover:shadow-lg hover:shadow-ember/10 sm:p-6 ${card}`}>
+          <StaggerItem as="li" key={group.key} className={`p-5 transition duration-200 hover:border-ember/40 hover:shadow-lg hover:shadow-ember/10 sm:p-6 ${card}`}>
             {group.roles.length === 1 ? (
               // Single role: logo · title · company · dates
               <div className="flex gap-4">
@@ -159,9 +160,9 @@ export function ExperienceList({ jobs, resumeUrl, now }: { jobs: Experience[]; r
                 </ol>
               </>
             )}
-          </li>
+          </StaggerItem>
         ))}
-      </ol>
+      </Stagger>
       {/* {resumeUrl && (
         <a href={resumeUrl} target="_blank" rel="noreferrer" className="group mt-12 inline-flex items-center text-sm font-semibold text-ink hover:text-ember">
           View full résumé
@@ -176,17 +177,19 @@ export function ProjectList({ projects }: { projects: Project[] }) {
   if (!projects.length) return null;
   const sorted = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)];
   return (
-    <Section id="projects" title="Projects">
-      <ul className="space-y-4">
+    <Section id="projects" title="Projects" reveal={false}>
+      <Stagger as="ul" className="space-y-4">
         {sorted.map((project) => {
           const href = project.liveUrl || project.repoUrl;
           return (
-            <li key={project.id}>
+            <StaggerItem as="li" key={project.id}>
               <div className={rowClass}>
                   <div className="order-2 sm:order-1 sm:col-span-2">
                   {project.imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={project.imageUrl} alt="" loading="lazy" className="aspect-video w-full max-w-48 rounded-md border border-rule object-cover sm:mt-1" />
+                    <div className="aspect-video w-full max-w-48 overflow-hidden rounded-md border border-rule sm:mt-1">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={project.imageUrl} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-110" />
+                    </div>
                   ) : (
                     <div className="hidden aspect-video w-full max-w-48 items-center justify-center rounded border border-rule bg-gradient-to-br from-ember-soft to-chip text-xs font-semibold text-ember sm:mt-1 sm:flex">
                       {project.title.split(" ").map((w) => w[0]).join("").slice(0, 3)}
@@ -218,10 +221,10 @@ export function ProjectList({ projects }: { projects: Project[] }) {
                   <Tags items={project.tech} />
                 </div>
               </div>
-            </li>
+            </StaggerItem>
           );
         })}
-      </ul>
+      </Stagger>
     </Section>
   );
 }
@@ -243,8 +246,8 @@ function Authors({ authors, me }: { authors: string; me: string }) {
 export function ResearchList({ papers, me, scholarUrl }: { papers: Publication[]; me: string; scholarUrl?: string }) {
   if (!papers.length) return null;
   return (
-    <Section id="research" title="Research">
-      <ol className="space-y-4">
+    <Section id="research" title="Research" reveal={false}>
+      <Stagger as="ol" className="space-y-4">
         {papers.map((paper) => {
           const doi = paper.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//, "");
           const links = [
@@ -253,7 +256,7 @@ export function ResearchList({ papers, me, scholarUrl }: { papers: Publication[]
             paper.codeUrl && { label: "Code", href: paper.codeUrl },
           ].filter(Boolean) as { label: string; href: string }[];
           return (
-            <li key={paper.id} className={`grid gap-2 p-5 sm:grid-cols-8 sm:gap-6 sm:p-6 ${card}`}>
+            <StaggerItem as="li" key={paper.id} className={`grid gap-2 p-5 transition duration-200 hover:border-ember/40 hover:shadow-lg hover:shadow-ember/10 sm:grid-cols-8 sm:gap-6 sm:p-6 ${card}`}>
               <p className="mt-1 text-xs font-medium tracking-wide text-ember/90 uppercase sm:col-span-2">
                 {paper.year}
                 {paper.type && <span className="block font-normal normal-case tracking-normal text-ink-4">{paper.type}</span>}
@@ -294,10 +297,10 @@ export function ResearchList({ papers, me, scholarUrl }: { papers: Publication[]
                   </details>
                 )}
               </div>
-            </li>
+            </StaggerItem>
           );
         })}
-      </ol>
+      </Stagger>
       {scholarUrl && (
         <a href={scholarUrl} target="_blank" rel="noreferrer" className="group mt-10 inline-flex items-center text-sm font-semibold text-ink hover:text-ember">
           All publications on Google Scholar

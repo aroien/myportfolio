@@ -45,6 +45,11 @@
   --gold: #f59e0b;
   --dot: rgb(17 24 39 / 0.13);
   --glow: rgb(234 88 12 / 0.10);
+  --aurora-1: rgb(251 146 60 / 0.30);
+  --aurora-2: rgb(244 114 182 / 0.20);
+  --aurora-3: rgb(250 204 21 / 0.22);
+  --aurora-4: rgb(239 68 68 / 0.14);
+  --grain-opacity: 0.35;
 }
 
 [data-theme="dark"] {
@@ -65,6 +70,11 @@
   --gold: #fbbf24;
   --dot: rgb(245 241 234 / 0.09);
   --glow: rgb(251 146 60 / 0.10);
+  --aurora-1: rgb(234 88 12 / 0.22);
+  --aurora-2: rgb(190 24 93 / 0.16);
+  --aurora-3: rgb(202 138 4 / 0.13);
+  --aurora-4: rgb(124 58 237 / 0.12);
+  --grain-opacity: 0.18;
   color-scheme: dark;
 }
 

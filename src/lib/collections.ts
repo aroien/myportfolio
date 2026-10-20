@@ -1,7 +1,7 @@
 import type { CollectionName } from "./types";
 
 // Field definitions drive both the admin forms and server-side parsing.
-export type FieldType = "text" | "textarea" | "url" | "tags" | "lines" | "checkbox" | "month" | "select";
+export type FieldType = "text" | "textarea" | "url" | "tags" | "lines" | "checkbox" | "month" | "select" | "image";
 
 export type Field = {
   name: string;
@@ -12,6 +12,8 @@ export type Field = {
   help?: string;
   options?: string[];
   half?: boolean;
+  /** For image fields: auto-fill from this URL field's link preview. */
+  previewFrom?: string;
 };
 
 export type CollectionConfig = {
@@ -38,7 +40,7 @@ export const collections: Record<CollectionName, CollectionConfig> = {
       { name: "year", label: "Year", type: "text", placeholder: "2025", half: true },
       { name: "description", label: "Description", type: "textarea", required: true },
       { name: "tech", label: "Tech stack", type: "tags", placeholder: "Next.js, PostgreSQL, Prisma", help: "Comma separated" },
-      { name: "imageUrl", label: "Cover image URL", type: "url", placeholder: "https://… or /images/project.png" },
+      { name: "imageUrl", label: "Cover image", type: "image", placeholder: "Image or website link, or upload an image", previewFrom: "liveUrl" },
       { name: "liveUrl", label: "Live URL", type: "url", half: true },
       { name: "repoUrl", label: "Source code URL", type: "url", half: true },
       { name: "featured", label: "Featured project", type: "checkbox" },
@@ -111,7 +113,7 @@ export function parseCollectionForm(name: CollectionName, form: FormData) {
       continue;
     }
     if (field.required && !raw) errors[field.name] = `${field.label} is required`;
-    if (field.type === "url" && raw && !/^(https?:\/\/|\/|mailto:)/.test(raw)) {
+    if ((field.type === "url" || field.type === "image") && raw && !/^(https?:\/\/|\/|mailto:)/.test(raw)) {
       errors[field.name] = "Must start with https://, / or mailto:";
     }
     if (field.type === "month" && raw && !/^\d{4}-(0[1-9]|1[0-2])$/.test(raw)) {

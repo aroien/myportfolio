@@ -9,6 +9,7 @@ import { EasterEgg } from "@/components/site/easter-egg";
 import { VisitTracker } from "@/components/site/visit-tracker";
 import { ContactForm } from "@/components/site/contact";
 import { socialMeta } from "@/components/site/icons";
+import { MotionProvider, Stagger, StaggerItem } from "@/components/site/motion";
 import { About, ExperienceList, ProjectList, ResearchList, Section, SkillList } from "@/components/site/sections";
 import { SideNav, type NavItem } from "@/components/site/side-nav";
 import { getPortfolio } from "@/lib/data";
@@ -59,6 +60,7 @@ export default async function Home() {
   };
 
   return (
+    <MotionProvider>
     <div className="relative mx-auto min-h-dvh max-w-6xl px-6 md:px-12 lg:px-16">
       <Backdrop />
       <BackToTop />
@@ -71,11 +73,14 @@ export default async function Home() {
 
       <div className="lg:flex lg:justify-between lg:gap-12">
         <header className="pt-16 pb-12 lg:sticky lg:top-0 lg:flex lg:max-h-dvh lg:w-[44%] lg:flex-col lg:justify-between lg:gap-8 lg:overflow-y-auto lg:py-24 lg:[scrollbar-width:none] lg:short:py-12 lg:shorter:py-10 lg:[&::-webkit-scrollbar]:hidden">
-          <div>
+          <Stagger onLoad>
+            <StaggerItem>
             <a href="#" className="group mb-10 inline-flex items-center gap-2.5 lg:short:mb-6 lg:shorter:hidden" aria-label="Back to top">
               <Logo className="size-9 transition-transform group-hover:-rotate-6" />
               <span className="text-sm font-semibold tracking-tight text-ink">{siteHost}</span>
             </a>
+            </StaggerItem>
+            <StaggerItem>
             {profile.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={profile.avatarUrl} alt={profile.name} className="mb-6 size-24 rounded-full object-cover shadow-md ring-4 ring-card lg:short:mb-4 lg:short:size-20" />
@@ -84,9 +89,15 @@ export default async function Home() {
                 {initialsOf(profile.name)}
               </div>
             )}
+            </StaggerItem>
+            <StaggerItem>
             <h1 className="text-4xl font-semibold tracking-tight text-ink sm:text-5xl lg:short:text-4xl">{profile.name}</h1>
             <p className="mt-3 text-lg font-medium text-ember">{profile.headline}</p>
+            </StaggerItem>
+            <StaggerItem>
             <p className="mt-4 max-w-sm leading-relaxed text-ink-2">{profile.intro}</p>
+            </StaggerItem>
+            <StaggerItem>
 
             <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-3">
               {profile.location && (
@@ -94,14 +105,20 @@ export default async function Home() {
               )}
               {profile.available && (
                 <span className="inline-flex items-center gap-2">
-                  <span className="size-2 rounded-full bg-green-500" />
+                  <span className="relative flex size-2">
+                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-green-500 opacity-60 motion-reduce:hidden" />
+                    <span className="relative inline-flex size-2 rounded-full bg-green-500" />
+                  </span>
                   {profile.availabilityText || "Available for work"}
                 </span>
               )}
             </div>
 
+            </StaggerItem>
+            <StaggerItem>
             <SideNav items={nav} />
-          </div>
+            </StaggerItem>
+          </Stagger>
 
           <div className="mt-8 flex items-center gap-5 lg:mt-0">
             {socials.map(([key, url]) => {
@@ -144,5 +161,6 @@ export default async function Home() {
         </main>
       </div>
     </div>
+    </MotionProvider>
   );
 }
