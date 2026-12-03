@@ -10,3 +10,13 @@ export function formatMonth(value: string) {
 export function initialsOf(name: string) {
   return name.split(/\s+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 }
+
+/** URL slug of a paper's page; falls back to its title. */
+export function paperSlug(paper: { slug?: string; title: string }) {
+  return paper.slug || paper.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
+}
+
+/** "https://doi.org/10.x/y" or "10.x/y" → "10.x/y". */
+export function bareDoi(doi: string) {
+  return doi.trim().replace(/^https?:\/\/(dx\.)?doi\.org\//, "");
+}

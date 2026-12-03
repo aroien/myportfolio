@@ -21,7 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { absolute: title },
     description: profile.intro,
-    openGraph: { title, description: profile.intro, type: "profile" },
+    alternates: { canonical: "/" },
+    openGraph: { title, description: profile.intro, type: "profile", url: "/" },
     twitter: { card: "summary_large_image", title, description: profile.intro },
   };
 }
@@ -53,6 +54,7 @@ export default async function Home() {
     "@context": "https://schema.org",
     "@type": "Person",
     name: profile.name,
+    url: process.env.NEXT_PUBLIC_SITE_URL || "https://mmehedi.me",
     jobTitle: profile.headline,
     email: profile.email ? `mailto:${profile.email}` : undefined,
     address: profile.location || undefined,

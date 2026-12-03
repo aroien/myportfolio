@@ -67,11 +67,14 @@ const ExperienceSchema = new Schema(
 const PublicationSchema = new Schema(
   {
     title: { type: String, required: true },
+    slug: String,
     authors: String,
     venue: String,
     year: String,
+    date: String,
     type: String,
     status: String,
+    keywords: [String],
     abstract: String,
     url: String,
     pdfUrl: String,

@@ -1,7 +1,7 @@
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 import { groupByCompany, formatDuration, type CompanyGroup } from "@/lib/experience";
-import { formatMonth } from "@/lib/format";
+import { bareDoi, formatMonth, paperSlug } from "@/lib/format";
 import type { Experience, Profile, Project, Publication } from "@/lib/types";
 import { GithubIcon } from "./icons";
 import { FadeIn, Stagger, StaggerItem } from "./motion";
@@ -229,7 +229,7 @@ export function ProjectList({ projects }: { projects: Project[] }) {
   );
 }
 
-function Authors({ authors, me }: { authors: string; me: string }) {
+export function Authors({ authors, me }: { authors: string; me: string }) {
   const list = authors.split(",").map((a) => a.trim()).filter(Boolean);
   return (
     <>
@@ -249,8 +249,9 @@ export function ResearchList({ papers, me, scholarUrl }: { papers: Publication[]
     <Section id="research" title="Research" reveal={false}>
       <Stagger as="ol" className="space-y-4">
         {papers.map((paper) => {
-          const doi = paper.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//, "");
+          const doi = bareDoi(paper.doi);
           const links = [
+            paper.url && { label: "Publisher", href: paper.url },
             paper.pdfUrl && { label: "PDF", href: paper.pdfUrl },
             doi && { label: "DOI", href: `https://doi.org/${doi}` },
             paper.codeUrl && { label: "Code", href: paper.codeUrl },
@@ -263,11 +264,7 @@ export function ResearchList({ papers, me, scholarUrl }: { papers: Publication[]
               </p>
               <div className="sm:col-span-6">
                 <h3 className="leading-snug font-medium text-ink">
-                  {paper.url ? (
-                    <a href={paper.url} target="_blank" rel="noreferrer" className="hover:text-ember">{paper.title}</a>
-                  ) : (
-                    paper.title
-                  )}
+                  <a href={`/research/${paperSlug(paper)}`} className="hover:text-ember">{paper.title}</a>
                 </h3>
                 {paper.authors && <p className="mt-1 text-sm text-ink-3"><Authors authors={paper.authors} me={me} /></p>}
                 {(paper.venue || paper.status) && (

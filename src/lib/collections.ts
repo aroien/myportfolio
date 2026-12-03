@@ -75,6 +75,8 @@ export const collections: Record<CollectionName, CollectionConfig> = {
     subtitle: (i) => [i.venue, i.year].filter(Boolean).join(" · "),
     fields: [
       { name: "title", label: "Title", type: "text", required: true },
+      { name: "slug", label: "Page URL slug", type: "text", placeholder: "zd-hybridnet", help: "Page at /research/<slug>. Empty = made from the title. Changing it breaks old links.", half: true },
+      { name: "date", label: "Publication date", type: "text", placeholder: "2026-10-05", help: "YYYY-MM-DD, from the publisher's page", half: true },
       { name: "authors", label: "Authors", type: "text", placeholder: "Your Name, Co-Author", help: "Comma separated, in order" },
       { name: "venue", label: "Venue (journal / conference)", type: "text" },
       { name: "year", label: "Year", type: "text", half: true },
@@ -82,6 +84,7 @@ export const collections: Record<CollectionName, CollectionConfig> = {
       { name: "status", label: "Status", type: "select", options: ["Published", "Accepted", "Under Review", "In Preparation"], half: true },
       { name: "doi", label: "DOI", type: "text", placeholder: "10.1000/xyz123", half: true },
       { name: "abstract", label: "Abstract", type: "textarea" },
+      { name: "keywords", label: "Keywords", type: "tags", help: "Comma separated" },
       { name: "url", label: "Paper URL", type: "url", half: true },
       { name: "pdfUrl", label: "PDF URL", type: "url", half: true },
       { name: "codeUrl", label: "Code / dataset URL", type: "url" },
@@ -118,6 +121,12 @@ export function parseCollectionForm(name: CollectionName, form: FormData) {
     }
     if (field.type === "month" && raw && !/^\d{4}-(0[1-9]|1[0-2])$/.test(raw)) {
       errors[field.name] = "Use the format YYYY-MM";
+    }
+    if (name === "publications" && field.name === "slug" && raw && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(raw)) {
+      errors.slug = "Use lowercase letters, numbers and dashes";
+    }
+    if (name === "publications" && field.name === "date" && raw && !/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+      errors.date = "Use the format YYYY-MM-DD";
     }
     if (field.type === "tags") data[field.name] = splitTags(raw);
     else if (field.type === "lines") data[field.name] = splitLines(raw);

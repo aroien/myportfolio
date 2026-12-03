@@ -58,12 +58,15 @@ export type Experience = {
 
 export type Publication = {
   id: string;
+  slug: string; // URL of the paper's page: /research/<slug>
   title: string;
   authors: string;
   venue: string;
   year: string;
+  date: string; // YYYY-MM-DD, for citation_publication_date
   type: string;
   status: string;
+  keywords: string[];
   abstract: string;
   url: string;
   pdfUrl: string;
